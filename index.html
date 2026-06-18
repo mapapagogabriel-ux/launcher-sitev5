@@ -209,8 +209,8 @@
         <p style="font-size:13px; color:var(--text-dim); margin-bottom: 20px;">Selecione o arquivo .jar do seu computador. O sistema fará o upload para o GitHub automaticamente.</p>
         
         <div class="file-input-wrapper">
-          <button class="file-input-btn" id="file-label">📁 Escolher Arquivo .jar</button>
-          <input type="file" id="new-mod-file" accept=".jar" onchange="document.getElementById('file-label').textContent = '📁 ' + (this.files[0] ? this.files[0].name : 'Escolher Arquivo .jar')">
+          <button class="file-input-btn" id="file-label">📁 Escolher Arquivos .jar</button>
+          <input type="file" id="new-mod-file" accept=".jar" multiple onchange="document.getElementById('file-label').textContent = '📁 ' + (this.files.length > 1 ? this.files.length + ' Arquivos Selecionados' : (this.files[0] ? this.files[0].name : 'Escolher Arquivos .jar'))">
         </div>
         
         <br>
@@ -312,86 +312,90 @@
 
     async function uploadMod() {
       const fileInput = document.getElementById('new-mod-file');
-      const file = fileInput.files[0];
+      const files = fileInput.files;
       
-      if (!file) return alert("Selecione um arquivo .jar primeiro!");
-      if (!file.name.endsWith('.jar')) return alert("O arquivo precisa ser .jar!");
+      if (!files || files.length === 0) return alert("Selecione pelo menos um arquivo .jar!");
+      
+      // Verifica antes se todos são .jar
+      for(let i = 0; i < files.length; i++) {
+        if (!files[i].name.endsWith('.jar')) return alert(`O arquivo ${files[i].name} não é um .jar! Envio cancelado.`);
+      }
 
       const btn = document.getElementById('btn-upload');
       const statusText = document.getElementById('upload-status');
       btn.disabled = true;
-      btn.textContent = 'Enviando...';
-      statusText.textContent = 'Lendo arquivo (Isso pode demorar dependendo do tamanho)...';
 
       try {
-        // Ler o arquivo em Base64
-        const base64Content = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-          reader.onload = () => {
-            // O resultado vem como "data:application/java-archive;base64,xxxx"
-            const b64 = reader.result.split(',')[1];
-            resolve(b64);
-          };
-          reader.onerror = error => reject(error);
-        });
+        for(let i = 0; i < files.length; i++) {
+          const file = files[i];
+          btn.textContent = `Enviando ${i+1}/${files.length}...`;
+          statusText.textContent = `Processando: ${file.name}`;
 
-        statusText.textContent = 'Fazendo upload para o GitHub...';
-
-        // 1. Upload do arquivo pro Github na pasta "mods/"
-        const modPath = `mods/${file.name}`;
-        
-        // Verifica se já existe para pegar o SHA caso precise sobrescrever
-        let fileSha = null;
-        try {
-          const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
-            headers: { 'Authorization': `token ${ghToken}` }
+          // Ler o arquivo em Base64
+          const base64Content = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+              const b64 = reader.result.split(',')[1];
+              resolve(b64);
+            };
+            reader.onerror = error => reject(error);
           });
-          if (checkRes.ok) {
-            const checkData = await checkRes.json();
-            fileSha = checkData.sha;
+
+          statusText.textContent = `Fazendo upload de ${file.name} para o GitHub...`;
+
+          // 1. Upload do arquivo pro Github na pasta "mods/"
+          const modPath = `mods/${file.name}`;
+          
+          let fileSha = null;
+          try {
+            const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+              headers: { 'Authorization': `token ${ghToken}` }
+            });
+            if (checkRes.ok) {
+              const checkData = await checkRes.json();
+              fileSha = checkData.sha;
+            }
+          } catch (e) {}
+
+          const body = {
+            message: `Upload mod: ${file.name}`,
+            content: base64Content
+          };
+          if (fileSha) body.sha = fileSha;
+
+          const uploadRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `token ${ghToken}`,
+              'Accept': 'application/vnd.github.v3+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (!uploadRes.ok) {
+            const errData = await uploadRes.json();
+            throw new Error(`Falha no upload de ${file.name}: ` + (errData.message || 'Erro desconhecido'));
           }
-        } catch (e) {} // Ignora se não existir
 
-        const body = {
-          message: `Upload mod: ${file.name}`,
-          content: base64Content
-        };
-        if (fileSha) body.sha = fileSha;
-
-        const uploadRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `token ${ghToken}`,
-            'Accept': 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (!uploadRes.ok) {
-          const errData = await uploadRes.json();
-          throw new Error('Falha no upload do Github: ' + (errData.message || 'Erro desconhecido'));
+          // 2. Adicionar na lista local
+          const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/${modPath}`;
+          modpackData.mods = modpackData.mods.filter(m => m.name !== file.name);
+          modpackData.mods.push({ name: file.name, url: rawUrl });
         }
-
-        // 2. Adicionar na lista local e salvar
-        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/${modPath}`;
         
-        // Remove se já existe com esse nome
-        modpackData.mods = modpackData.mods.filter(m => m.name !== file.name);
-        
-        modpackData.mods.push({ name: file.name, url: rawUrl });
-        
+        // Salva a lista final no GitHub só depois de enviar todos os arquivos
         statusText.textContent = 'Salvando novo Modpack...';
         await saveToGitHub();
 
         statusText.textContent = '';
         fileInput.value = '';
-        document.getElementById('file-label').textContent = '📁 Escolher Arquivo .jar';
-        alert(`Mod ${file.name} enviado com sucesso!`);
+        document.getElementById('file-label').textContent = '📁 Escolher Arquivos .jar';
+        alert(`${files.length} mod(s) enviado(s) com sucesso!`);
       } catch (err) {
         console.error(err);
-        alert(err.message || 'Erro ao enviar o mod!');
+        alert(err.message || 'Erro ao enviar os mods!');
         statusText.textContent = 'Erro no envio.';
       } finally {
         btn.disabled = false;
