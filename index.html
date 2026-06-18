@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Hidden War V3 Beta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0a0a0c;
+      --card-bg: rgba(20, 20, 23, 0.6);
+      --chakra-orange: #e8820a;
+      --text-main: #f0d080;
+      --text-dim: #a0a0a0;
+      --danger: #e74c3c;
+      --font-epic: 'Cinzel', serif;
+      --font-system: 'Inter', sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-color) url('assets/bg.png') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text-main);
+      font-family: var(--font-system);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(10, 10, 12, 0.5) 0%, rgba(5, 5, 8, 0.9) 100%);
+      z-index: -1;
+    }
+    .header {
+      width: 100%;
+      padding: 20px;
+      background: var(--card-bg);
+      text-align: center;
+      border-bottom: 2px solid var(--chakra-orange);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+    }
+    h1 { margin: 0; font-size: 28px; font-family: var(--font-epic); letter-spacing: 2px; text-shadow: 0 0 15px rgba(232, 130, 10, 0.4); }
+    
+    .container {
+      width: 100%;
+      max-width: 800px;
+      padding: 40px 20px;
+      box-sizing: border-box;
+    }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 12px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-dim); }
+    input {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(232, 130, 10, 0.5);
+      color: white;
+      border-radius: 6px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    input:focus { border-color: var(--chakra-orange); box-shadow: 0 0 8px rgba(232, 130, 10, 0.3); }
+    button {
+      background: linear-gradient(135deg, #e07808 0%, var(--chakra-orange) 40%, #f5a623 100%);
+      color: black;
+      border: none;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(232, 130, 10, 0.4); }
+    .error { color: var(--danger); margin-top: 10px; display: none; }
+
+    /* DASHBOARD */
+    #dashboard { display: none; }
+    .mod-card {
+      background: var(--card-bg);
+      padding: 15px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-left: 4px solid var(--chakra-orange);
+    }
+    .mod-info h3 { margin: 0 0 5px 0; font-size: 16px; }
+    .mod-info p { margin: 0; font-size: 12px; color: var(--text-dim); word-break: break-all; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { box-shadow: 0 0 15px rgba(231, 76, 60, 0.4); }
+
+    .add-mod-box {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      padding: 24px;
+      border-radius: 12px;
+      margin-top: 30px;
+      border: 1px solid rgba(232, 130, 10, 0.3);
+      text-align: center;
+    }
+    .add-mod-box h3 { font-family: var(--font-epic); font-size: 20px; margin-top: 0; }
+    
+    .file-input-wrapper {
+      position: relative;
+      margin: 20px 0;
+      overflow: hidden;
+      display: inline-block;
+    }
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-input-btn {
+      background: rgba(0,0,0,0.4);
+      border: 1px dashed var(--chakra-orange);
+      color: var(--text-main);
+      padding: 20px 40px;
+      border-radius: 8px;
+      font-size: 16px;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+    .file-input-wrapper:hover .file-input-btn {
+      background: rgba(232, 130, 10, 0.1);
+      box-shadow: 0 0 15px rgba(232, 130, 10, 0.2);
+    }
+    
+    .status-bar {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: rgba(39, 174, 96, 0.2);
+      color: #2ecc71;
+      border: 1px solid #27ae60;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Gerenciador de Modpack</h1>
+  </div>
+
+  <div class="container">
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen">
+      <h2 style="margin-top:0;">Acesso Restrito</h2>
+      <p style="color:var(--text-dim); margin-bottom: 30px;">Painel exclusivo do dono do launcher.</p>
+      
+      <div class="input-group">
+        <label>Senha de Acesso</label>
+        <input type="password" id="password" placeholder="Digite a senha...">
+      </div>
+      
+      <div class="input-group">
+        <label>GitHub Personal Access Token (PAT) <br><small>Necessário para salvar as alterações no GitHub</small></label>
+        <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+      </div>
+
+      <button onclick="login()">Entrar</button>
+      <div id="login-error" class="error">Senha ou Token inválidos!</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2>Lista de Mods</h2>
+        <div style="display:flex; gap:10px;">
+          <button onclick="removeAllMods()" class="btn-danger">Limpar Todos</button>
+          <button onclick="saveToGitHub()" id="btn-save">Salvar e Publicar</button>
+        </div>
+      </div>
+
+      <div id="save-status" class="status-bar">Modpack atualizado com sucesso no GitHub!</div>
+
+      <div id="mods-list">
+        <!-- Mods injectados aqui via JS -->
+      </div>
+
+      <div class="add-mod-box">
+        <h3>Adicionar Novo Mod</h3>
+        <p style="font-size:13px; color:var(--text-dim); margin-bottom: 20px;">Selecione o arquivo .jar do seu computador. O sistema fará o upload para o GitHub automaticamente.</p>
+        
+        <div class="file-input-wrapper">
+          <button class="file-input-btn" id="file-label">📁 Escolher Arquivo .jar</button>
+          <input type="file" id="new-mod-file" accept=".jar" onchange="document.getElementById('file-label').textContent = '📁 ' + (this.files[0] ? this.files[0].name : 'Escolher Arquivo .jar')">
+        </div>
+        
+        <br>
+        <button onclick="uploadMod()" id="btn-upload" style="padding: 16px 32px; font-size: 16px;">Fazer Upload e Adicionar</button>
+        <div id="upload-status" style="margin-top:15px; font-size:14px; color:var(--chakra-orange);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_OWNER = 'mapapagogabriel-ux';
+    const GITHUB_REPO = 'laucher';
+    const FILE_PATH = 'modpack.json';
+    
+    let ghToken = '';
+    let modpackData = { version: "1.0", mods: [] };
+    let fileSha = '';
+
+    async function login() {
+      const pass = document.getElementById('password').value;
+      const token = document.getElementById('gh-token').value;
+
+      if (pass !== '123nilase') {
+        showError('Senha incorreta!');
+        return;
+      }
+      if (!token) {
+        showError('Você precisa informar o Token do GitHub!');
+        return;
+      }
+
+      ghToken = token;
+      
+      try {
+        // Tenta ler o modpack.json do GitHub
+        const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+          headers: {
+            'Authorization': `token ${ghToken}`,
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (response.status === 404) {
+          // Arquivo não existe ainda
+          modpackData = { version: "1.0", mods: [] };
+          showDashboard();
+          return;
+        }
+
+        if (!response.ok) throw new Error('Falha de permissão no Token');
+
+        const data = await response.json();
+        fileSha = data.sha;
+        
+        // Decodifica o Base64 do GitHub
+        const content = decodeURIComponent(escape(window.atob(data.content)));
+        modpackData = JSON.parse(content);
+        
+        showDashboard();
+      } catch (err) {
+        console.error(err);
+        showError('Erro ao acessar o GitHub. O Token é válido e tem permissão "repo"?');
+      }
+    }
+
+    function showError(msg) {
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
+
+    function showDashboard() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      renderMods();
+    }
+
+    function renderMods() {
+      const list = document.getElementById('mods-list');
+      list.innerHTML = '';
+
+      if (modpackData.mods.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-dim)">Nenhum mod cadastrado ainda.</p>';
+        return;
+      }
+
+      modpackData.mods.forEach((mod, index) => {
+        list.innerHTML += `
+          <div class="mod-card">
+            <div class="mod-info">
+              <h3>${mod.name}</h3>
+              <p>${mod.url}</p>
+            </div>
+            <button class="btn-danger" onclick="removeMod(${index})">Remover</button>
+          </div>
+        `;
+      });
+    }
+
+    async function uploadMod() {
+      const fileInput = document.getElementById('new-mod-file');
+      const file = fileInput.files[0];
+      
+      if (!file) return alert("Selecione um arquivo .jar primeiro!");
+      if (!file.name.endsWith('.jar')) return alert("O arquivo precisa ser .jar!");
+
+      const btn = document.getElementById('btn-upload');
+      const statusText = document.getElementById('upload-status');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      statusText.textContent = 'Lendo arquivo (Isso pode demorar dependendo do tamanho)...';
+
+      try {
+        // Ler o arquivo em Base64
+        const base64Content = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => {
+            // O resultado vem como "data:application/java-archive;base64,xxxx"
+            const b64 = reader.result.split(',')[1];
+            resolve(b64);
+          };
+          reader.onerror = error => reject(error);
+        });
+
+        statusText.textContent = 'Fazendo upload para o GitHub...';
+
+        // 1. Upload do arquivo pro Github na pasta "mods/"
+        const modPath = `mods/${file.name}`;
+        
+        // Verifica se já existe para pegar o SHA caso precise sobrescrever
+        let fileSha = null;
+        try {
+          const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+            headers: { 'Authorization': `token ${ghToken}` }
+          });
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            fileSha = checkData.sha;
+          }
+        } catch (e) {} // Ignora se não existir
+
+        const body = {
+          message: `Upload mod: ${file.name}`,
+          content: base64Content
+        };
+        if (fileSha) body.sha = fileSha;
+
+        const uploadRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${ghToken}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!uploadRes.ok) {
+          const errData = await uploadRes.json();
+          throw new Error('Falha no upload do Github: ' + (errData.message || 'Erro desconhecido'));
+        }
+
+        // 2. Adicionar na lista local e salvar
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/${modPath}`;
+        
+        // Remove se já existe com esse nome
+        modpackData.mods = modpackData.mods.filter(m => m.name !== file.name);
+        
+        modpackData.mods.push({ name: file.name, url: rawUrl });
+        
+        statusText.textContent = 'Salvando novo Modpack...';
+        await saveToGitHub();
+
+        statusText.textContent = '';
+        fileInput.value = '';
+        document.getElementById('file-label').textContent = '📁 Escolher Arquivo .jar';
+        alert(`Mod ${file.name} enviado com sucesso!`);
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Erro ao enviar o mod!');
+        statusText.textContent = 'Erro no envio.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fazer Upload e Adicionar';
+      }
+    }
+
+    async function removeMod(index) {
+      if (!confirm('Tem certeza que deseja remover este mod? O launcher irá deletá-lo do PC dos jogadores e o arquivo será deletado do GitHub.')) return;
+      
+      const mod = modpackData.mods[index];
+      const modPath = `mods/${mod.name}`;
+      
+      try {
+        // 1. Tenta achar o SHA do arquivo no Github para poder deletar
+        const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+          headers: { 'Authorization': `token ${ghToken}` }
+        });
+        
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          // Deleta do Github
+          await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `token ${ghToken}`,
+              'Accept': 'application/vnd.github.v3+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Remove mod: ${mod.name}`,
+              sha: checkData.sha
+            })
+          });
+        }
+
+        // 2. Remove do modpack.json e salva
+        modpackData.mods.splice(index, 1);
+        await saveToGitHub();
+        
+      } catch (err) {
+        console.error(err);
+        alert('Mod removido da lista, mas talvez tenha havido um erro ao deletar o arquivo físico no GitHub.');
+        // Remove da lista de qualquer forma
+        modpackData.mods.splice(index, 1);
+        await saveToGitHub();
+      }
+    }
+
+    async function removeAllMods() {
+      if (!confirm('ATENÇÃO: Você tem certeza que deseja remover TODOS os mods? Isso irá deletar todos os arquivos físicos de mods do seu GitHub e limpar a lista!')) return;
+      
+      const btn = document.querySelector('.btn-danger');
+      const originalText = btn.textContent;
+      btn.textContent = 'Apagando...';
+      btn.disabled = true;
+
+      try {
+        // Copia a lista para podermos apagar um por um
+        const modsToDelete = [...modpackData.mods];
+        
+        for (const mod of modsToDelete) {
+          const modPath = `mods/${mod.name}`;
+          try {
+            const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+              headers: { 'Authorization': `token ${ghToken}` }
+            });
+            
+            if (checkRes.ok) {
+              const checkData = await checkRes.json();
+              await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${modPath}`, {
+                method: 'DELETE',
+                headers: {
+                  'Authorization': `token ${ghToken}`,
+                  'Accept': 'application/vnd.github.v3+json',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  message: `Remove ALL mods: deleted ${mod.name}`,
+                  sha: checkData.sha
+                })
+              });
+            }
+          } catch(e) {
+            console.error(`Erro ao deletar arquivo ${mod.name}`, e);
+          }
+        }
+
+        // Limpa a lista
+        modpackData.mods = [];
+        await saveToGitHub();
+        
+        alert('Todos os mods foram removidos com sucesso!');
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao remover alguns mods.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    async function saveToGitHub() {
+      const btn = document.getElementById('btn-save');
+      btn.textContent = 'Salvando...';
+      btn.disabled = true;
+
+      // Incrementa versão
+      let v = parseFloat(modpackData.version || "1.0");
+      modpackData.version = (v + 0.1).toFixed(1);
+
+      const contentString = JSON.stringify(modpackData, null, 2);
+      const contentBase64 = window.btoa(unescape(encodeURIComponent(contentString)));
+
+      const body = {
+        message: `Update modpack to v${modpackData.version} via Admin Panel`,
+        content: contentBase64
+      };
+
+      if (fileSha) {
+        body.sha = fileSha; // Necessário para atualizar arquivo existente
+      }
+
+      try {
+        const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${ghToken}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!response.ok) throw new Error('Erro ao salvar');
+
+        const data = await response.json();
+        fileSha = data.content.sha; // Atualiza o SHA pro próximo save
+
+        const status = document.getElementById('save-status');
+        status.style.display = 'block';
+        setTimeout(() => status.style.display = 'none', 5000);
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao salvar no GitHub! Verifique o console.');
+      } finally {
+        btn.textContent = 'Salvar e Publicar';
+        btn.disabled = false;
+        renderMods(); // Mostra a nova versão
+      }
+    }
+  </script>
+</body>
+</html>
